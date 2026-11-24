@@ -41,11 +41,28 @@ Yes, in two ways. The signed order message acts as an idempotency key: posting t
 
 There are currently no rate limits. For retries, use exponential backoff and retry only on `5xx` responses; do not retry other `4xx` errors. Set the order timestamp a couple of minutes ahead to leave room for retries and latency. See [Signing an order](/whitelabel#signing-an-order).
 
-## Sandbox and go-live
+## Webhooks
+
+### My subscription was deactivated ("max delivery attempts reached"). How do I reactivate it?
+
+A subscription is deactivated automatically when delivery of a notification fails all of its retries. The notification is marked `failed` and the subscription moves to `inactive` with `deactivationReason: "max delivery attempts reached"`, usually because your endpoint kept returning a non-`2xx` response or timed out. The retry counter is per notification, so a single event that your endpoint never accepts is enough to deactivate the subscription.
+
+Check the subscription state with `GET /webhooks` (the response includes `state` and `deactivationReason`), fix the endpoint, then reactivate it:
+
+```bash
+curl -X PATCH https://api.monerium.dev/webhooks/<subscription-id> \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"state":"active"}'
+```
+
+Reactivating clears `deactivationReason` and resumes delivery for new events. Notifications that already failed are not re-sent; only events emitted after reactivation are delivered. The URL and secret cannot be changed via `PATCH`; register a new subscription to use a different endpoint. See [Retries](/whitelabel#retries) and [`PATCH /webhooks/{id}`](/api#tag/webhooks/operation/update-subscription).
 
 ### Do webhooks come from fixed IPs we should allowlist?
 
 No, Monerium does not pin webhook source IPs. Verify each webhook using the `webhook-signature` header, which contains an HMAC-SHA256 signature over the `webhook-id`, `webhook-timestamp`, and raw request body. See [Webhooks](/whitelabel#webhooks).
+
+## Sandbox and go-live
 
 ### Are whitelabel IBANs supported on Polygon Amoy?
 
