@@ -180,7 +180,7 @@ app.post("/webhooks/monerium", verifyMoneriumWebhook, (req, res) => {
 });
 ```
 
-Retry policy: Monerium retries up to 10 times over 12 hours with exponential backoff. Always deduplicate by `webhook-id`.
+Retry policy: Monerium retries up to 10 times over 12 hours with exponential backoff. Always deduplicate by `webhook-id`. When all retries fail, the notification is marked `failed` and the subscription is deactivated with `deactivationReason: "max delivery attempts reached"`. Reactivate it with `PATCH /webhooks/{id}` and body `{"state":"active"}`; failed notifications are not replayed.
 
 ---
 
