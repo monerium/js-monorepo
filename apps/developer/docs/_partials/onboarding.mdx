@@ -486,6 +486,29 @@ app.post('/webhooks/monerium', express.raw({ type: 'application/json' }), async 
 });
 ```
 
+#### Identify missing fields
+
+When a profile stays `incomplete`, check the `details` and `form` sections of the profile response. Each required field reports its own state: `incomplete` when the value is missing, otherwise the field reports the state of its section. Field values are never returned. The fields differ by profile `kind`.
+
+<Endpoint method="GET" path="/profiles/{profile}" href="https://docs.monerium.com/api/#tag/profiles/operation/profile" />
+
+```json
+{
+  "state": "incomplete",
+  "details": {
+    "state": "created",
+    "firstName": "created",
+    "lastName": "created",
+    "nationality": "created",
+    "birthday": "created",
+    "phone": "incomplete",
+    "street": "created",
+    "city": "created",
+    "country": "created"
+  }
+}
+```
+
 :::note Invalid profile data
 
 Profile data received from a KYC provider can be rejected as invalid during ingestion — for example, an address exceeding the maximum allowed length. The invalid fields are skipped, the profile stays `incomplete`, and — if you subscribe to the opt-in [`profile.error`](#webhooks) event — your endpoint receives the rejected `field`(s) and `reason`. Correct the fields, resubmit the details, and the profile resumes the normal approval flow.
