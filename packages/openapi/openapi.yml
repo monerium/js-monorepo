@@ -815,24 +815,24 @@ paths:
                 kind: personal
                 state: incomplete
                 details:
-                  state: created
-                  firstName: created
-                  lastName: created
-                  nationality: created
-                  birthday: created
+                  state: pending
+                  firstName: pending
+                  lastName: pending
+                  nationality: pending
+                  birthday: pending
                   phone: incomplete
-                  street: created
-                  city: created
-                  country: created
+                  street: pending
+                  city: pending
+                  country: pending
                 form:
-                  state: created
-                  fundOrigin: created
-                  publicFunction: created
-                  fundOwner: created
-                  usCitizen: created
-                  usTaxPerson: created
-                  tosAccepted: created
-                  monthlyTurnover: created
+                  state: pending
+                  fundOrigin: pending
+                  publicFunction: pending
+                  fundOwner: pending
+                  usCitizen: pending
+                  usTaxPerson: pending
+                  tosAccepted: pending
+                  monthlyTurnover: pending
                   monthlyTransactionCount: incomplete
                 verifications:
                   - kind: idDocument
