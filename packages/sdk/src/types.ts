@@ -986,6 +986,8 @@ export interface RequestIbanInput {
  */
 export interface IbansParams {
   profile?: string;
+  /** Filter the list by address */
+  address?: string;
   chain?: Chain | ChainId;
 }
 
