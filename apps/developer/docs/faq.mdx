@@ -43,24 +43,26 @@ There are currently no rate limits. For retries, use exponential backoff and ret
 
 ## Webhooks
 
-### How do I reactivate a disabled webhook subscription?
+### My subscription was deactivated ("max delivery attempts reached"). How do I reactivate it?
 
-A subscription is deactivated automatically when a delivery exhausts all retries. It then has `state: inactive` and a `deactivationReason` such as `max delivery attempts reached`. Fix the cause (your endpoint being unreachable or not returning `200 OK`), then reactivate it by patching the subscription with `state: active`:
+A subscription is deactivated automatically when delivery of a notification fails all of its retries. The notification is marked `failed` and the subscription moves to `inactive` with `deactivationReason: "max delivery attempts reached"`, usually because your endpoint kept returning a non-`2xx` response or timed out. The retry counter is per notification, so a single event that your endpoint never accepts is enough to deactivate the subscription.
+
+Check the subscription state with `GET /webhooks` (the response includes `state` and `deactivationReason`), fix the endpoint, then reactivate it:
 
 ```bash
-curl -X PATCH https://api.monerium.dev/webhooks/{subscription} \
-  -H "Authorization: Bearer $ACCESS_TOKEN" \
+curl -X PATCH https://api.monerium.dev/webhooks/<subscription-id> \
+  -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
-  -d '{"state": "active"}'
+  -d '{"state":"active"}'
 ```
 
-Reactivating clears the `deactivationReason` and resumes deliveries. Events sent while the subscription was inactive are not replayed, so reconcile the affected profiles, IBANs, and orders with the `GET` endpoints after reactivating. See [Webhooks](/whitelabel#deactivated-subscriptions).
-
-## Sandbox and go-live
+Reactivating clears `deactivationReason` and resumes delivery for new events. Notifications that already failed are not re-sent; only events emitted after reactivation are delivered, so reconcile missed state with the `GET` endpoints for profiles, IBANs, and orders. The URL and secret cannot be changed via `PATCH`; register a new subscription to use a different endpoint. See [Retries](/whitelabel#retries), [Deactivated subscriptions](/whitelabel#deactivated-subscriptions), and [`PATCH /webhooks/{id}`](/api#tag/webhooks/operation/update-subscription).
 
 ### Do webhooks come from fixed IPs we should allowlist?
 
 No, Monerium does not pin webhook source IPs. Verify each webhook using the `webhook-signature` header, which contains an HMAC-SHA256 signature over the `webhook-id`, `webhook-timestamp`, and raw request body. See [Webhooks](/whitelabel#webhooks).
+
+## Sandbox and go-live
 
 ### Are whitelabel IBANs supported on Polygon Amoy?
 
