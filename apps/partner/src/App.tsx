@@ -1,7 +1,4 @@
 import { useEffect, useState } from 'react';
-import { type AppKit, createAppKit } from '@reown/appkit';
-import { type AppKitNetwork, mainnet, sepolia } from '@reown/appkit/networks';
-import { EthersAdapter } from '@reown/appkit-adapter-ethers';
 
 import {
   type Address,
@@ -17,246 +14,33 @@ import {
   type ProfilesResponse,
 } from '@monerium/sdk';
 
-const projectId = import.meta.env.VITE_REOWN_PROJECT_ID as string | undefined;
-type PartnerEnvironment = 'localhost' | 'sandbox' | 'production';
-const partnerEnvironment = (import.meta.env.VITE_PARTNER_ENV ??
-  'sandbox') as PartnerEnvironment;
-const mainChain = partnerEnvironment === 'sandbox' ? 'sepolia' : 'ethereum';
-const localNetwork: AppKitNetwork = {
-  id: 6666,
-  name: 'Ethereum',
-  nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
-  rpcUrls: {
-    default: { http: [import.meta.env.VITE_LOCAL_RPC_URL || ''] },
-  },
-};
-const walletNetwork: AppKitNetwork =
-  partnerEnvironment === 'localhost'
-    ? localNetwork
-    : partnerEnvironment === 'production'
-      ? mainnet
-      : sepolia;
-const appKit: AppKit | undefined = projectId
-  ? createAppKit({
-      adapters: [new EthersAdapter()],
-      networks: [walletNetwork],
-      defaultNetwork: walletNetwork,
-      projectId,
-      metadata: {
-        name: 'Monerium Partner Tool',
-        description: 'Monerium SDK partner test tool',
-        url: window.location.origin,
-        icons: [],
-      },
-      features: { analytics: false },
-    })
-  : undefined;
+import { api } from './api';
+import {
+  mainChain,
+  openWallet,
+  partnerEnvironment,
+  signMessage,
+  subscribeWallet,
+  walletConfigured,
+} from './appkit';
+import { errorMessage } from './errors';
+import {
+  annualIncomeOptions,
+  corporateActivityOptions,
+  corporateFundOriginOptions,
+  corporateLegalFormOptions,
+  corporatePurposeOptions,
+  corporateTransactionOptions,
+  corporateTurnoverOptions,
+  occupationOptions,
+  personalActivityOptions,
+  personalFundOriginOptions,
+  personalTransactionOptions,
+  personalTurnoverOptions,
+  professionOptions,
+} from './profile-options';
+
 type Mode = 'admin' | 'customer';
-type Eip1193Provider = {
-  request: (request: { method: string; params: unknown[] }) => Promise<unknown>;
-};
-
-const occupationOptions = [
-  'OCCUPATION_STUDENT',
-  'OCCUPATION_EMPLOYED',
-  'OCCUPATION_SELF_EMPLOYED',
-  'OCCUPATION_UNEMPLOYED',
-  'OCCUPATION_RETIRED',
-] as const;
-const professionOptions = [
-  'PROFESSION_ACCOUNTANCY',
-  'PROFESSION_ADMINISTRATIVE',
-  'PROFESSION_AGRICULTURE',
-  'PROFESSION_ARTS_ENTERTAINMENT_MEDIA',
-  'PROFESSION_BROKER_DEALER',
-  'PROFESSION_CATERING_HOSPITALITY_TOURISM',
-  'PROFESSION_CHARITY',
-  'PROFESSION_CONSTRUCTION_REAL_ESTATE',
-  'PROFESSION_DEALER_HIGH_VALUE_GOODS',
-  'PROFESSION_DEALER_PRECIOUS_METALS',
-  'PROFESSION_EDUCATION',
-  'PROFESSION_EMERGENCY_SERVICES',
-  'PROFESSION_EXTRACTIVE_INDUSTRY',
-  'PROFESSION_FINANCIAL_SERVICES_BANKING',
-  'PROFESSION_FINANCIAL_SERVICES_INSURANCE',
-  'PROFESSION_FINANCIAL_SERVICES_OTHER',
-  'PROFESSION_FINANCIAL_SERVICES_PRIVATE_BANKING',
-  'PROFESSION_GAMBLING',
-  'PROFESSION_GOVERNMENT',
-  'PROFESSION_HEALTH_CARE',
-  'PROFESSION_INFORMATION_TECHNOLOGY',
-  'PROFESSION_LEGAL',
-  'PROFESSION_MANUFACTURING',
-  'PROFESSION_MARKETING',
-  'PROFESSION_MILITARY',
-  'PROFESSION_MONEY_SERVICE_BUSINESS',
-  'PROFESSION_PENSIONER',
-  'PROFESSION_PUBLIC_PROCUREMENT',
-  'PROFESSION_RETAIL_SALES',
-] as const;
-const personalFundOriginOptions = [
-  'FUND_ORIGIN_SALARY',
-  'FUND_ORIGIN_DIVIDENDS',
-  'FUND_ORIGIN_INHERITANCE',
-  'FUND_ORIGIN_SAVINGS',
-  'FUND_ORIGIN_INVESTMENT',
-  'FUND_ORIGIN_GIFT',
-  'FUND_ORIGIN_MINING',
-  'FUND_ORIGIN_REAL_ESTATE',
-  'FUND_ORIGIN_LOAN',
-] as const;
-const annualIncomeOptions = [
-  'ANNUAL_INCOME_UNDER_10K',
-  'ANNUAL_INCOME_FROM_10K_TO_50K',
-  'ANNUAL_INCOME_FROM_50K_TO_150K',
-  'ANNUAL_INCOME_FROM_150K_TO_300K',
-  'ANNUAL_INCOME_MORE_THAN_300K',
-] as const;
-const personalTurnoverOptions = [
-  'TURNOVER_UNDER_10K',
-  'TURNOVER_10K_TO_50K',
-  'TURNOVER_50K_TO_150K',
-  'TURNOVER_150K_TO_500K',
-  'TURNOVER_MORE_THAN_500K',
-] as const;
-const personalTransactionOptions = [
-  'TRANSACTION_COUNT_UNDER_5',
-  'TRANSACTION_COUNT_5_TO_50',
-  'TRANSACTION_COUNT_50_TO_100',
-  'TRANSACTION_COUNT_100_TO_200',
-  'TRANSACTION_COUNT_MORE_THAN_200',
-] as const;
-const personalActivityOptions = [
-  'ACTIVITY_COMMERCE_SELLING',
-  'ACTIVITY_COMMERCE_BUYING',
-  'ACTIVITY_INVESTING_CRYPTO',
-  'ACTIVITY_OTHER',
-] as const;
-const corporateLegalFormOptions = [
-  'LEGAL_FORM_PUBLIC_LIMITED',
-  'LEGAL_FORM_PRIVATE_LIMITED',
-  'LEGAL_FORM_PARTNERSHIPS',
-  'LEGAL_FORM_SOLE_TRADERS_PROPRIETORSHIPS',
-  'LEGAL_FORM_PUBLIC_AUTHORITIES',
-  'LEGAL_FORM_NON_PROFIT',
-  'LEGAL_FORM_BRANCHES',
-  'LEGAL_FORM_OTHER',
-] as const;
-const corporatePurposeOptions = [
-  'PURPOSE_COLLECTING_PAYMENTS',
-  'PURPOSE_PAYING_FOR_GOODS',
-  'PURPOSE_BUY_SELL_CRYPTO_CURRENCIES',
-  'PURPOSE_ENGAGE_IN_DEFI',
-  'PURPOSE_OTHER',
-] as const;
-const corporateActivityOptions = [
-  'ACTIVITY_ACCOMMODATION_FOOD_TRAVEL',
-  'ACTIVITY_ACCOUNTING_LEGAL_CONSULTANCY',
-  'ACTIVITY_ADULT_ENTERTAINMENT',
-  'ACTIVITY_ADVERTISING',
-  'ACTIVITY_AGRICULTURE',
-  'ACTIVITY_ARTS_ENTERTAINMENT',
-  'ACTIVITY_CHARITY',
-  'ACTIVITY_CONSTRUCTION',
-  'ACTIVITY_DEALER_HIGH_VALUE_GOODS',
-  'ACTIVITY_ECOMMERCE',
-  'ACTIVITY_EDUCATION',
-  'ACTIVITY_EXTRACTIVE_INDUSTRY',
-  'ACTIVITY_GAMBLING',
-  'ACTIVITY_HEALTH_SERVICES',
-  'ACTIVITY_MANUFACTURING',
-  'ACTIVITY_MARKETPLACE',
-  'ACTIVITY_MEDIA',
-  'ACTIVITY_MULTI_LEVEL_MARKETING',
-  'ACTIVITY_PERSONAL_INVESTMENT',
-  'ACTIVITY_PUBLIC_SECTOR',
-  'ACTIVITY_REAL_ESTATE',
-  'ACTIVITY_RETAIL',
-  'ACTIVITY_SOCIAL_WORK',
-  'ACTIVITY_SOFTWARE_TECHNOLOGY',
-  'ACTIVITY_TELECOM',
-  'ACTIVITY_TRANSPORTATION',
-  'ACTIVITY_UTILITIES',
-  'ACTIVITY_CRYPTO_SERVICES',
-  'ACTIVITY_FINANCIAL_INSTITUTION',
-  'ACTIVITY_OTHER',
-] as const;
-const corporateFundOriginOptions = [
-  'FUND_ORIGIN_REVENUE',
-  'FUND_ORIGIN_PROFIT_DIVIDENDS',
-  'FUND_ORIGIN_LOAN',
-  'FUND_ORIGIN_INVESTMENTS',
-  'FUND_ORIGIN_CUSTOMER_FUNDS',
-  'FUND_ORIGIN_THIRD_PARTIES_FUNDS',
-] as const;
-const corporateTurnoverOptions = [
-  'TURNOVER_UNDER_100K',
-  'TURNOVER_100K_TO_250K',
-  'TURNOVER_MORE_THAN_250K',
-] as const;
-const corporateTransactionOptions = [
-  'TRANSACTION_COUNT_UNDER_100',
-  'TRANSACTION_COUNT_100_TO_250',
-  'TRANSACTION_COUNT_MORE_THAN_250',
-] as const;
-
-const api = async <T,>(method: string, input?: unknown): Promise<T> => {
-  const response = await fetch('/api/sdk', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ method, input }),
-  });
-  const value = (await response.json()) as unknown;
-  if (!response.ok) {
-    const apiError = value as {
-      error?: unknown;
-      errors?: unknown;
-      details?: unknown;
-    };
-    const message =
-      typeof apiError.error === 'string'
-        ? apiError.error
-        : JSON.stringify(apiError.error ?? value);
-    const extra = Object.fromEntries(
-      Object.entries({
-        errors: apiError.errors,
-        details: apiError.details,
-      }).filter(([, item]) => item !== undefined)
-    );
-    throw new Error(
-      Object.keys(extra).length > 0
-        ? `${message}\n${JSON.stringify(extra, null, 2)}`
-        : message
-    );
-  }
-  return value as T;
-};
-
-const errorMessage = (reason: unknown): string => {
-  if (reason instanceof Error) return reason.message;
-  if (typeof reason === 'string') return reason;
-  if (reason && typeof reason === 'object') {
-    const value = reason as {
-      code?: unknown;
-      shortMessage?: unknown;
-      message?: unknown;
-    };
-    if (value.code === 4001 || value.code === '4001') {
-      return 'Signature request was cancelled in the wallet';
-    }
-    if (typeof value.shortMessage === 'string') return value.shortMessage;
-    if (typeof value.message === 'string') return value.message;
-    try {
-      const serialized = JSON.stringify(reason);
-      return serialized && serialized !== '{}'
-        ? serialized
-        : 'An unknown error occurred';
-    } catch {
-      return 'An unknown error occurred';
-    }
-  }
-  return reason ? String(reason) : 'An unknown error occurred';
-};
 
 function AdminView({
   profiles,
@@ -1050,7 +834,7 @@ function CustomerView({
   const [orders, setOrders] = useState<Order[]>([]);
   const [profileResponse, setProfileResponse] = useState<Profile>();
   const [selectedAddress, setSelectedAddress] = useState('');
-  const [selectedChain, setSelectedChain] = useState(mainChain);
+  const [selectedChain, setSelectedChain] = useState<string>(mainChain);
   const [iban, setIban] = useState('FR7630006000011234567890189');
   const [amount, setAmount] = useState('1');
   const [output, setOutput] = useState<unknown>();
@@ -1136,21 +920,10 @@ function CustomerView({
       setError(errorMessage(reason));
     }
   };
-  const sign = async (message: string): Promise<unknown> => {
-    if (!appKit) throw new Error('Wallet is not configured');
-    const provider = appKit.getWalletProvider() as Eip1193Provider | undefined;
-    if (!provider || !walletAddress) throw new Error('Connect a wallet first');
-    return provider.request({
-      method: 'personal_sign',
-      params: [message, walletAddress],
-    });
-  };
-  const openWallet = async (): Promise<void> => {
-    if (!appKit) return;
+  const connectWallet = async (): Promise<void> => {
     try {
-      await appKit.open();
+      await openWallet();
     } catch (reason) {
-      console.error('[partner] Reown wallet connection failed', reason);
       setError(errorMessage(reason));
     }
   };
@@ -1162,7 +935,7 @@ function CustomerView({
         address: walletAddress,
         chain: mainChain,
         message,
-        signature: await sign(message),
+        signature: await signMessage(message, walletAddress),
       });
     } catch (reason) {
       setError(errorMessage(reason));
@@ -1182,7 +955,7 @@ function CustomerView({
           details: { firstName: 'Sathoshi', lastName: 'Nakamoto' },
         },
         message,
-        signature: await sign(message),
+        signature: await signMessage(message, walletAddress),
       });
     } catch (reason) {
       setError(errorMessage(reason));
@@ -1222,7 +995,7 @@ function CustomerView({
           />
           <section className="wallet-panel">
             <h3>Wallet</h3>
-        <button onClick={openWallet} disabled={!appKit}>
+            <button onClick={connectWallet} disabled={!walletConfigured}>
               {walletAddress ? 'Wallet connected' : 'Connect wallet'}
             </button>
             <p>Connected wallet: {walletAddress ?? 'none'}</p>
@@ -1341,6 +1114,7 @@ function CustomerView({
               </article>
             )}
           </section>
+          {error && <pre className="error">{error}</pre>}
           <h3>Initiate transfer</h3>
           <div className="inline">
             <input
@@ -1429,26 +1203,13 @@ export default function App(): JSX.Element {
     }
   };
   useEffect(() => {
-    if (!appKit) {
+    if (!walletConfigured) {
       setError(
         'VITE_REOWN_PROJECT_ID must be set before building the partner app'
       );
       return;
     }
-    const unsubscribe = appKit.subscribeAccount((account) =>
-      setWalletAddress(account.address)
-    );
-    const unsubscribeConnections = appKit.subscribeConnections((state) => {
-      const reownError = appKit.getError();
-      console.log('[partner] Reown connection state', {
-        status: state.status,
-        error: reownError || undefined,
-      });
-      if (reownError) {
-        console.error('[partner] Reown connection failed', reownError);
-        setError(reownError);
-      }
-    });
+    const unsubscribe = subscribeWallet(setWalletAddress, setError);
     fetch('/api/session')
       .then((response) => response.json())
       .then((value: { authenticated: boolean }) =>
@@ -1456,10 +1217,7 @@ export default function App(): JSX.Element {
       )
       .then(refresh)
       .catch((reason: unknown) => setError(errorMessage(reason)));
-    return () => {
-      unsubscribe();
-      unsubscribeConnections();
-    };
+    return unsubscribe;
   }, []);
   return (
     <main>
@@ -1477,7 +1235,7 @@ export default function App(): JSX.Element {
           </p>
         </div>
         <span className="config">
-          Reown: {projectId ? 'configured' : 'missing'}
+          Reown: {walletConfigured ? 'configured' : 'missing'}
         </span>
       </header>
       <nav className="tabs">

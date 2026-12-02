@@ -56,7 +56,7 @@ curl -X PATCH https://api.monerium.dev/webhooks/<subscription-id> \
   -d '{"state":"active"}'
 ```
 
-Reactivating clears `deactivationReason` and resumes delivery for new events. Notifications that already failed are not re-sent; only events emitted after reactivation are delivered. The URL and secret cannot be changed via `PATCH`; register a new subscription to use a different endpoint. See [Retries](/whitelabel#retries) and [`PATCH /webhooks/{id}`](/api#tag/webhooks/operation/update-subscription).
+Reactivating clears `deactivationReason` and resumes delivery for new events. Notifications that already failed are not re-sent; only events emitted after reactivation are delivered, so reconcile missed state with the `GET` endpoints for profiles, IBANs, and orders. The URL and secret cannot be changed via `PATCH`; register a new subscription to use a different endpoint. See [Retries](/whitelabel#retries), [Deactivated subscriptions](/whitelabel#deactivated-subscriptions), and [`PATCH /webhooks/{id}`](/api#tag/webhooks/operation/update-subscription).
 
 ### Do webhooks come from fixed IPs we should allowlist?
 
