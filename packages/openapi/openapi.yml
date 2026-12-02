@@ -1728,7 +1728,7 @@ paths:
     get:
       operationId: ibans
       summary: IBANs
-      description: 'List of IBANs that have been created. You can filter by the address, or the chain they are connected to.'
+      description: List of IBANs for the caller's profile context. Use the `profile` query parameter to narrow the request to a specific profile.
       parameters:
         - $ref: '#/components/parameters/AcceptHeaderV2'
         - name: profile
@@ -4777,8 +4777,8 @@ tags:
   - name: changes
     x-displayName: Changelog
     description: |
-      ### 2026-11-30:
-      * [GET /ibans](#operation/ibans) - Documented the `address` query parameter for filtering IBANs by blockchain address.
+      ### 2026-12-02:
+      * [GET /ibans](#operation/ibans) - Clarified that the list is scoped to the caller's profile context and that the `profile` query parameter narrows it to a specific profile.
 
       ### 2026-11-24:
       * [PATCH /webhooks/{subscription}](#operation/update-subscription) - Documented reactivating a deactivated subscription by setting `state` to `active`, which clears the `deactivationReason` and resumes deliveries without replaying missed events.
