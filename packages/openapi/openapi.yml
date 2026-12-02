@@ -795,7 +795,7 @@ paths:
     get:
       operationId: profile
       summary: Profile
-      description: 'Retrieves details about a single profile, including the state of each section (`details`, `form`, `verifications`). The `details` and `form` sections also report the state of each required field: `incomplete` when the value is missing, otherwise the section state. Field values are not returned.'
+      description: 'Retrieves details about a single profile, including the state of each section (`details`, `form`, `verifications`). The `details` and `form` sections also report the state of each required field: `incomplete` when the value is missing, `pending` when provided and awaiting review, then `approved` or `rejected`. Field values are not returned.'
       parameters:
         - $ref: '#/components/parameters/AcceptHeaderV2'
         - name: profile
@@ -4424,10 +4424,10 @@ components:
         - kind
     SectionState:
       description: |
-        The state of a profile section or one of its required fields:
+        The state of a profile section:
 
-        * `created`: The section data has been saved but the section is not yet submitted. Present fields report `created`; missing fields report `incomplete`.
-        * `incomplete`: For a section, one or more required fields are missing and the partner can still submit or update it. For a field, the value is missing.
+        * `created`: The section has been created or updated but not yet submitted.
+        * `incomplete`: One or more required fields are missing; the partner can still submit or update the section.
         * `pending`: All required information has been provided; awaiting review.
         * `approved`: The section has been approved.
         * `rejected`: Final rejection; no resubmission possible.
@@ -4435,6 +4435,21 @@ components:
       example: incomplete
       enum:
         - created
+        - incomplete
+        - pending
+        - approved
+        - rejected
+    FieldState:
+      description: |
+        The state of a required field within a profile section:
+
+        * `incomplete`: The field value is missing.
+        * `pending`: The field value has been provided and is awaiting review.
+        * `approved`: The field has been approved.
+        * `rejected`: Final rejection; no resubmission possible.
+      type: string
+      example: incomplete
+      enum:
         - incomplete
         - pending
         - approved
@@ -4463,122 +4478,122 @@ components:
         state:
           $ref: '#/components/schemas/SectionState'
     PersonalProfileDetailsState:
-      description: 'KYC details section for a personal profile. Each required field reports its own state: `incomplete` when the value is missing, otherwise the section `state`. Field values are not returned.'
+      description: 'KYC details section for a personal profile. Each required field reports its own state: `incomplete` when the value is missing, `pending` when provided and awaiting review, then `approved` or `rejected`. Field values are not returned.'
       allOf:
         - $ref: '#/components/schemas/ProfileSection'
         - type: object
           properties:
             firstName:
               description: State of the `firstName` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
             lastName:
               description: State of the `lastName` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
             nationality:
               description: State of the `nationality` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
             birthday:
               description: State of the `birthday` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
             phone:
               description: State of the `phone` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
             street:
               description: State of the `street` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
             city:
               description: State of the `city` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
             country:
               description: State of the `country` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
     CorporateProfileDetailsState:
-      description: 'KYC details section for a corporate profile. Each required field reports its own state: `incomplete` when the value is missing, otherwise the section `state`. Field values are not returned.'
+      description: 'KYC details section for a corporate profile. Each required field reports its own state: `incomplete` when the value is missing, `pending` when provided and awaiting review, then `approved` or `rejected`. Field values are not returned.'
       allOf:
         - $ref: '#/components/schemas/ProfileSection'
         - type: object
           properties:
             name:
               description: State of the `name` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
             registrationNumber:
               description: State of the `registrationNumber` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
             registrationDate:
               description: State of the `registrationDate` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
             email:
               description: State of the `email` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
             phone:
               description: State of the `phone` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
             street:
               description: State of the `street` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
             city:
               description: State of the `city` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
             country:
               description: State of the `country` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
     PersonalProfileFormState:
-      description: 'Additional data section for a personal profile. Each required field reports its own state: `incomplete` when the value is missing, otherwise the section `state`. Field values are not returned.'
+      description: 'Additional data section for a personal profile. Each required field reports its own state: `incomplete` when the value is missing, `pending` when provided and awaiting review, then `approved` or `rejected`. Field values are not returned.'
       allOf:
         - $ref: '#/components/schemas/ProfileSection'
         - type: object
           properties:
             fundOrigin:
               description: State of the `fundOrigin` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
             publicFunction:
               description: State of the `publicFunction` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
             fundOwner:
               description: State of the `fundOwner` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
             usCitizen:
               description: State of the `usCitizen` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
             usTaxPerson:
               description: State of the `usTaxPerson` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
             tosAccepted:
               description: State of the `tosAccepted` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
             monthlyTurnover:
               description: State of the `monthlyTurnover` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
             monthlyTransactionCount:
               description: State of the `monthlyTransactionCount` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
     CorporateProfileFormState:
-      description: 'Additional data section for a corporate profile. Each required field reports its own state: `incomplete` when the value is missing, otherwise the section `state`. Field values are not returned.'
+      description: 'Additional data section for a corporate profile. Each required field reports its own state: `incomplete` when the value is missing, `pending` when provided and awaiting review, then `approved` or `rejected`. Field values are not returned.'
       allOf:
         - $ref: '#/components/schemas/ProfileSection'
         - type: object
           properties:
             service:
               description: State of the `service` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
             legalForm:
               description: State of the `legalForm` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
             purpose:
               description: State of the `purpose` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
             activity:
               description: State of the `activity` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
             fundOrigins:
               description: State of the `fundOrigins` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
             monthlyTurnover:
               description: State of the `monthlyTurnover` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
             monthlyTransactionCount:
               description: State of the `monthlyTransactionCount` field.
-              $ref: '#/components/schemas/SectionState'
+              $ref: '#/components/schemas/FieldState'
     ProfileState:
       description: |
         The state of the profile lifecycle:
@@ -4907,7 +4922,7 @@ tags:
     x-displayName: Changelog
     description: |
       ### 2026-11-30:
-      * [GET /profiles/{profile}](#operation/profile), [Webhook profile.updated](#operation/webhook-profile-updated) - `details` and `form` now report a `state` for each required field. A field is `incomplete` when its value is missing; otherwise it reports the section state. Field values are not exposed. `SectionState` now includes `created`.
+      * [GET /profiles/{profile}](#operation/profile), [Webhook profile.updated](#operation/webhook-profile-updated) - `details` and `form` now report a `state` for each required field. A field is `incomplete` when its value is missing; provided fields report `pending` while awaiting review, then `approved` or `rejected`. Field values are not exposed. `SectionState` now includes `created`.
 
       ### 2026-11-24:
       * [PATCH /webhooks/{subscription}](#operation/update-subscription) - Documented reactivating a deactivated subscription by setting `state` to `active`, which clears the `deactivationReason` and resumes deliveries without replaying missed events.
