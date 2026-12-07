@@ -4567,6 +4567,12 @@ components:
             monthlyTransactionCount:
               description: State of the `monthlyTransactionCount` field.
               $ref: '#/components/schemas/FieldState'
+            tin:
+              description: State of the `tin` field.
+              $ref: '#/components/schemas/FieldState'
+            taxResidenceCountry:
+              description: State of the `taxResidenceCountry` field.
+              $ref: '#/components/schemas/FieldState'
     CorporateProfileFormState:
       description: 'Additional data section for a corporate profile. Each required field reports its own state: `incomplete` when the value is missing, `pending` when provided and awaiting review, then `approved` or `rejected`. Field values are not returned.'
       allOf:
@@ -4921,6 +4927,9 @@ tags:
   - name: changes
     x-displayName: Changelog
     description: |
+      ### 2026-12-07:
+      * [GET /profiles/{profile}](#operation/profile), [Webhook profile.updated](#operation/webhook-profile-updated) - The personal `form` section now also reports a `state` for the `tin` and `taxResidenceCountry` fields. A field is `incomplete` when its value is missing; provided fields report `pending` while awaiting review, then `approved` or `rejected`. Field values are not exposed.
+
       ### 2026-11-30:
       * [GET /profiles/{profile}](#operation/profile), [Webhook profile.updated](#operation/webhook-profile-updated) - `details` and `form` now report a `state` for each required field. A field is `incomplete` when its value is missing; provided fields report `pending` while awaiting review, then `approved` or `rejected`. Field values are not exposed. `SectionState` now includes `created`.
 
