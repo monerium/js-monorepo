@@ -26,6 +26,7 @@ alwaysApply: false
 - Verify every webhook using HMAC-SHA256: sign `${webhook-id}.${webhook-timestamp}.${rawBody}` with the whsec_ secret
 - Always respond 200 quickly, process asynchronously
 - Deduplicate events by webhook-id
+- If a subscription is deactivated after retries are exhausted, reactivate it with `PATCH /webhooks/{id}` and body `{"state":"active"}` — failed events are not replayed
 
 ## Orders
 - kind=redeem: outgoing SEPA payment (burns EURe, sends EUR via SEPA)

@@ -509,8 +509,7 @@ paths:
           Private
         </span>
 
-        Update an existing webhook subscription to change the URL, secret, or event types.
-        The updated subscription will be validated by sending a [subscription created](#operation/webhook-subscription-created) notification to the new URL.
+        Update an existing webhook subscription. You can set `state` and, optionally, the `types` to subscribe to. The URL and secret cannot be changed; create a new subscription to use a different endpoint or secret.
 
         Set `state` to `active` to reactivate a subscription that was deactivated after all delivery attempts failed. This clears the `deactivationReason` and resumes deliveries; events missed while the subscription was inactive are not replayed.
       parameters:
@@ -4929,6 +4928,9 @@ tags:
     description: |
       ### 2026-12-07:
       * [GET /profiles/{profile}](#operation/profile), [Webhook profile.updated](#operation/webhook-profile-updated) - The personal `form` section now also reports a `state` for the `tin` and `taxResidenceCountry` fields. A field is `incomplete` when its value is missing; provided fields report `pending` while awaiting review, then `approved` or `rejected`. Field values are not exposed.
+
+      ### 2026-12-02:
+      * [PATCH /webhooks/{subscription}](#operation/update-subscription) - Corrected the description: only `state` and `types` can be updated; the URL and secret cannot be changed through this endpoint.
 
       ### 2026-11-30:
       * [GET /profiles/{profile}](#operation/profile), [Webhook profile.updated](#operation/webhook-profile-updated) - `details` and `form` now report a `state` for each required field. A field is `incomplete` when its value is missing; provided fields report `pending` while awaiting review, then `approved` or `rejected`. Field values are not exposed. `SectionState` now includes `created`.
