@@ -833,6 +833,8 @@ paths:
                   tosAccepted: pending
                   monthlyTurnover: pending
                   monthlyTransactionCount: incomplete
+                  tin: pending
+                  taxResidenceCountry: incomplete
                 verifications:
                   - kind: idDocument
                     state: incomplete
@@ -4927,13 +4929,13 @@ tags:
     x-displayName: Changelog
     description: |
       ### 2026-12-07:
-      * [GET /profiles/{profile}](#operation/profile), [Webhook profile.updated](#operation/webhook-profile-updated) - The personal `form` section now also reports a `state` for the `tin` and `taxResidenceCountry` fields. A field is `incomplete` when its value is missing; provided fields report `pending` while awaiting review, then `approved` or `rejected`. Field values are not exposed.
+      * [GET /profiles/{profile}](#operation/profile) - The personal `form` section now also reports a `state` for the `tin` and `taxResidenceCountry` fields. A field is `incomplete` when its value is missing; provided fields report `pending` while awaiting review, then `approved` or `rejected`. Field values are not exposed.
 
       ### 2026-12-02:
       * [PATCH /webhooks/{subscription}](#operation/update-subscription) - Corrected the description: only `state` and `types` can be updated; the URL and secret cannot be changed through this endpoint.
 
       ### 2026-11-30:
-      * [GET /profiles/{profile}](#operation/profile), [Webhook profile.updated](#operation/webhook-profile-updated) - `details` and `form` now report a `state` for each required field. A field is `incomplete` when its value is missing; provided fields report `pending` while awaiting review, then `approved` or `rejected`. Field values are not exposed. `SectionState` now includes `created`.
+      * [GET /profiles/{profile}](#operation/profile) - `details` and `form` now report a `state` for each required field. A field is `incomplete` when its value is missing; provided fields report `pending` while awaiting review, then `approved` or `rejected`. Field values are not exposed. `SectionState` now includes `created`.
 
       ### 2026-11-24:
       * [PATCH /webhooks/{subscription}](#operation/update-subscription) - Documented reactivating a deactivated subscription by setting `state` to `active`, which clears the `deactivationReason` and resumes deliveries without replaying missed events.
