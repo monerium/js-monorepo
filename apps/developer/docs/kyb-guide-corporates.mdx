@@ -9,7 +9,7 @@ import ComplianceDisclaimer from './_partials/compliance-disclaimer.mdx';
 
 # KYB Guide — Corporates
 
-This guide defines the data requirements and validation rules for onboarding corporate customers. Corporate profiles can use KYB Sharing via Sumsub when Monerium has enabled it for your partner (available in sandbox, not yet released to production); otherwise they must use KYB Reliance.
+This guide defines the data requirements and validation rules for onboarding corporate customers. Corporate profiles can use KYB Sharing via Sumsub when Monerium has enabled it for your partner; otherwise they must use KYB Reliance.
 
 <ComplianceDisclaimer />
 
@@ -153,10 +153,6 @@ All verification documents are uploaded via `POST /files` to obtain a `fileId`, 
 | `proofOfResidency`    | Person-scoped: the person's proof of address (`personId` required) |
 
 ## Sumsub KYB sharing
-
-:::warning Sandbox preview
-KYB Sharing is available in sandbox, not yet released to production. This section is subject to change before release.
-:::
 
 When corporate sharing is enabled for your partner, you can share a verified company applicant instead of submitting details and documents through the API. See [Sumsub Integration — Corporate profiles](/sumsub#corporate-profiles) for the full setup.
 
